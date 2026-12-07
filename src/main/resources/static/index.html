@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Système de Gestion Infrastructure - UM</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; padding: 20px; background: #f0f2f5; color: #333; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; border-top: 5px solid #0056b3; }
+        .card-summary { border-top: 5px solid #2ecc71; }
+        h1 { color: #0056b3; text-align: center; text-transform: uppercase; margin-bottom: 30px; }
+        h2 { color: #0056b3; margin-top: 0; border-left: 5px solid #0056b3; padding-left: 15px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9em; }
+        th, td { border: 1px solid #edf2f7; padding: 12px; text-align: left; }
+        th { background: #f8fafc; color: #64748b; font-weight: 600; }
+        tr:hover { background: #f1f5f9; }
+        .badge { background: #e2e8f0; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8em; color: #475569; }
+        input, select { padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; margin-right: 5px; }
+        
+        /* Boutons */
+        .btn-add { background: #2ecc71; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .btn-edit { background: #ffc107; color: black; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin-right: 5px; font-weight: bold;}
+        .btn-del { background: none; color: #e74c3c; border: none; cursor: pointer; font-weight: bold; }
+        
+        .resume-valeur { font-size: 1.8em; color: #2ecc71; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <h1>Dashboard Infrastructure Universitaire</h1>
+
+    <div class="card card-summary">
+        <h2>Résumé des Ressources</h2>
+        <p>Capacité Totale (Campus Nîmes) : <span id="capa" class="resume-valeur">...</span> places</p>
+    </div>
+
+    <div class="card">
+        <h2 id="titre-form">Gestion des Salles</h2>
+        
+        <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 15px; border: 1px dashed #cbd5e1;">
+            <strong id="label-action">Ajouter une nouvelle salle :</strong><br><br>
+            <input type="text" id="idSalle" placeholder="Nom (ex: NIM-E)">
+            <input type="number" id="capaSalle" placeholder="Capacité">
+            <select id="typeSalle">
+                <option value="td">Salle TD</option>
+                <option value="amphi">Amphithéâtre</option>
+                <option value="sc">Salle de cours</option>
+            </select>
+            <button class="btn-add" id="btn-valider" onclick="validerFormulaire()">Enregistrer</button>
+            <button id="btn-annuler" style="display:none; background:#95a5a6; color:white; border:none; padding:10px; border-radius:6px; cursor:pointer;" onclick="reinitialiserFormulaire()">Annuler</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Numéro</th>
+                    <th>Capacité</th>
+                    <th>Type</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="table-salle"></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Bâtiments du Campus</h2>
+        <tbody id="table-batiment">
+            <table>
+                <thead><tr><th>Code</th><th>Année</th><th>Campus</th></tr></thead>
+                <tbody id="table-batiment"></tbody>
+            </table>
+        </tbody>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>Campus</h2>
+            <tbody id="table-campus">
+                <table><thead><tr><th>Nom</th><th>Ville</th></tr></thead><tbody id="table-campus"></tbody></table>
+            </tbody>
+        </div>
+        <div class="card">
+            <h2>Composantes</h2>
+            <tbody id="table-composante">
+                <table><thead><tr><th>Acronyme</th><th>Responsable</th></tr></thead><tbody id="table-composante"></tbody></table>
+            </tbody>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://localhost:8080/api';
+        let modeEdition = false;
+
+        async function chargerTout() {
+            fetch(`${API}/salles/capacite/FDE Nimes`).then(r => r.text()).then(d => document.getElementById('capa').innerText = d);
+
+            // Table Salles avec boutons Modif et Suppr
+            remplirTable('salles', 'table-salle', s => `
+                <tr>
+                    <td><strong>${s.numSalle}</strong></td>
+                    <td>${s.capacite} places</td>
+                    <td><span class="badge">${s.typeS.toUpperCase()}</span></td>
+                    <td>
+                        <button class="btn-edit" onclick="preparerModification('${s.numSalle}', ${s.capacite}, '${s.typeS}')">Modifier</button>
+                        <button class="btn-del" onclick="supprimer('${s.numSalle}')">Supprimer</button>
+                    </td>
+                </tr>`);
+
+            remplirTable('batiments', 'table-batiment', b => `
+            <tr>
+                <td>${b.codeb || b.codeB}</td> 
+                <td>${b.anneec || b.anneeC}</td>
+                <td><span class="badge">${b.campus ? b.campus.nomC : 'N/A'}</span></td>
+            </tr>`);            remplirTable('campus', 'table-campus', c => `<tr><td>${c.nomC}</td><td>${c.ville}</td></tr>`);
+            remplirTable('composantes', 'table-composante', c => `<tr><td>${c.acronyme}</td><td>${c.responsable}</td></tr>`);
+        }
+
+        function remplirTable(route, tableId, templateFunc) {
+            fetch(`${API}/${route}`).then(r => r.json()).then(data => {
+                document.getElementById(tableId).innerHTML = data.map(templateFunc).join('');
+            });
+        }
+
+        function validerFormulaire() {
+            const id = document.getElementById('idSalle').value;
+            const capa = document.getElementById('capaSalle').value;
+            if(!id || !capa) return alert("Remplissez les champs");
+
+            const salleData = { numSalle: id, capacite: parseInt(capa), typeS: document.getElementById('typeSalle').value };
+            const methode = modeEdition ? 'PUT' : 'POST';
+            const url = modeEdition ? `${API}/salles/${id}` : `${API}/salles`;
+
+            fetch(url, {
+                method: methode,
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(salleData)
+            }).then(() => {
+                reinitialiserFormulaire();
+                chargerTout();
+            });
+        }
+
+        function preparerModification(id, capa, type) {
+            modeEdition = true;
+            document.getElementById('idSalle').value = id;
+            document.getElementById('idSalle').disabled = true;
+            document.getElementById('capaSalle').value = capa;
+            document.getElementById('typeSalle').value = type.toLowerCase();
+            document.getElementById('label-action').innerText = "Modifier la salle " + id + " :";
+            document.getElementById('btn-valider').innerText = "Enregistrer les modifications";
+            document.getElementById('btn-annuler').style.display = "inline-block";
+        }
+
+        function reinitialiserFormulaire() {
+            modeEdition = false;
+            document.getElementById('idSalle').value = "";
+            document.getElementById('idSalle').disabled = false;
+            document.getElementById('capaSalle').value = "";
+            document.getElementById('label-action').innerText = "Ajouter une nouvelle salle :";
+            document.getElementById('btn-valider').innerText = "Enregistrer";
+            document.getElementById('btn-annuler').style.display = "none";
+        }
+
+        function supprimer(id) {
+            if(confirm("Supprimer " + id + " ?")) fetch(`${API}/salles/${id}`, { method: 'DELETE' }).then(() => chargerTout());
+        }
+
+        window.onload = chargerTout;
+    </script>
+</body>
+</html>
