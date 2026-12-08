@@ -17,6 +17,10 @@ L'application propose une interface dynamique permettant de gérer les ressource
 | Frontend | HTML5, CSS3, JavaScript |
 | Gestion des dépendances | Maven |
 
+## 🖥️ Aperçu de l'application
+
+Voici un aperçu de l'interface de gestion des infrastructures universitaires.
+
 <img width="436" height="250" alt="image" src="https://github.com/user-attachments/assets/858bd99a-998f-4776-997e-033509c268c7" />
 
 ## ✨ Fonctionnalités principales
