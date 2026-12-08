@@ -65,8 +65,6 @@ Monprojet_Clean/
 
 ## 🗄️ Modélisation des données
 
-## 🗄️ Modélisation des données
-
 Le système repose sur une modélisation relationnelle utilisant JPA/Hibernate.
 
 ### Diagramme de classes UML
