@@ -65,13 +65,33 @@ Monprojet_Clean/
 
 ## 🗄️ Modélisation des données
 
+## 🗄️ Modélisation des données
+
 Le système repose sur une modélisation relationnelle utilisant JPA/Hibernate.
 
-Principales relations :
-- Un campus peut contenir plusieurs bâtiments.
-- Un bâtiment peut contenir plusieurs salles.
-- Une composante peut exploiter plusieurs bâtiments à travers une entité associative.
-<img width="466" height="194" alt="image" src="https://github.com/user-attachments/assets/4a6ecce0-abb5-4798-a930-9e43a28c26bd" />
+### Diagramme de classes UML
+
+Le diagramme présente les principales entités du système, leurs attributs ainsi que leurs relations :
+
+- `Campus`
+- `Bâtiment`
+- `Salle`
+- `Composante`
+- `Exploite` : classe d'association permettant de représenter le lien entre les composantes et les bâtiments.
+
+<img width="317" height="341" alt="image" src="https://github.com/user-attachments/assets/1541cce2-be89-423c-9d63-7eb0e6e92c5c" />
+
+
+*Figure 1 : Modélisation des entités et relations du système.*
+
+### Structure de la base de données
+
+JPA/Hibernate assure le mapping objet-relationnel et la génération des tables dans MySQL.
+
+<img width="453" height="169" alt="image" src="https://github.com/user-attachments/assets/9f16871e-dff7-4ca0-81d2-671767fa6b79" />
+
+
+*Figure 2 : Structure des tables générées automatiquement par Hibernate dans MySQL.*
 
 
 ## 🚀 Installation et exécution
