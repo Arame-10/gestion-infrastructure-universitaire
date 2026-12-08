@@ -71,6 +71,8 @@ Principales relations :
 - Un campus peut contenir plusieurs bâtiments.
 - Un bâtiment peut contenir plusieurs salles.
 - Une composante peut exploiter plusieurs bâtiments à travers une entité associative.
+<img width="466" height="194" alt="image" src="https://github.com/user-attachments/assets/4a6ecce0-abb5-4798-a930-9e43a28c26bd" />
+
 
 ## 🚀 Installation et exécution
 
